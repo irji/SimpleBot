@@ -1,208 +1,216 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/irji/SimpleBot)
+[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
 
-
-*Note: the Google Cloud button builds the repo's `Dockerfile` and deploys the service, but doesn't configure secrets. After deploying, set `BOT_TOKEN` and `SENDER_TOKEN` — the easiest way is to run [`deploy-gcp.sh`](#alternative-deploy-to-google-cloud-run), which also wires up Secret Manager.*
+*Примечание: кнопка Google Cloud собирает `Dockerfile` из репозитория и деплоит сервис, но не настраивает секреты. После деплоя задайте `BOT_TOKEN` и `SENDER_TOKEN` — проще всего запустить [`deploy-gcp.sh`](#альтернативный-деплой-в-google-cloud-run), который заодно настроит Secret Manager.*
 
 # Message Webhook Forwarder (Cloudflare Worker)
 
-This project is a simple Cloudflare Worker that acts as a bridge between your application (e.g., n8n) and Telegram. It receives HTTP POST requests with a message and forwards them to a specified Telegram chat using a bot.
+Этот проект — простой воркер Cloudflare, который выступает мостом между вашим приложением (например, n8n) и Telegram. Он принимает HTTP POST-запросы с текстом сообщения и пересылает его в указанный чат Telegram через бота.
 
-## Features
+## Возможности
 
-- **Secure**: Uses two tokens:
-  - `BOT_TOKEN`: Your Telegram Bot API token (stored as a secret).
-  - `SENDER_TOKEN`: A custom token to authenticate requests from your application (stored as a secret).
-- **Simple**: Only accepts `POST /message` requests.
-- **One-way**: Ignores incoming messages from Telegram (webhooks are not used for receiving updates from Telegram, only for sending).
-- **Easy Deploy**: Includes a script to deploy everything in one step.
+- **Безопасность**: используются два токена:
+  - `BOT_TOKEN`: токен API вашего Telegram-бота (хранится как секрет).
+  - `SENDER_TOKEN`: произвольный токен для аутентификации запросов от вашего приложения (хранится как секрет).
+- **Простота**: принимает только запросы `POST /message`.
+- **Однонаправленность**: игнорирует входящие сообщения от Telegram (вебхуки используются только для отправки, а не для получения обновлений).
+- **Простой деплой**: есть скрипт, который разворачивает всё одной командой.
 
-## Prerequisites
+## Необходимые условия
 
-1. Node.js installed on your machine.
-2. A Cloudflare account.
-3. A Telegram Bot created via @BotFather.
-4. The Chat ID where you want to send messages.
+1. Установленный на вашей машине Node.js.
+2. Аккаунт Cloudflare.
+3. Telegram-бот, созданный через @BotFather.
+4. Chat ID чата, куда будут отправляться сообщения.
 
-## Setup & Deployment
-1. For using **Cloudflare Workers** please press button on top.
+## Настройка и деплой
+1. Чтобы использовать **Cloudflare Workers**, нажмите кнопку в начале файла.
 
-2. **It will prompt you to enter** your `BOT_TOKEN` (from @BotFather) and your `SENDER_TOKEN` (you can generate any random string, e.g., using
-   
-```powershell
--join ((48..57) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})
-```
+2. **Вас попросят ввести** ваш `BOT_TOKEN` (от @BotFather) и ваш `SENDER_TOKEN` (можно сгенерировать любую случайную строку, например командой
 
-4. **To get chat id** for `DEFAULT_CHAT_ID` use
+`-join ((48..57) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})`).
 
-```powershell
-$token = "ВАШ_BOT_TOKEN"
-(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |
-  ForEach-Object { $_.message.chat.id } | Select-Object -Unique 
-```
+3. **Чтобы получить chat id** для `DEFAULT_CHAT_ID`, выполните команду
 
-command and check `id` field.
+`$token = "ВАШ_BOT_TOKEN"` \
+`(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |` \
+`  ForEach-Object { $_.message.chat.id } | Select-Object -Unique`
 
-Alternatively you may use commands: 
+и посмотрите поле `id`.
 
-1. **Clone or copy this project** to your local machine.
+Либо можно использовать команды:
 
-2. **Run the deployment script**:
+1. **Склонируйте или скопируйте проект** на свою машину.
+
+2. **Запустите скрипт деплоя**:
    ```bash
    chmod +x deploy.sh
    ./deploy.sh
    ```
-   - The script will install `wrangler`.
-   - It will prompt you to enter your `BOT_TOKEN` (from @BotFather).
-   - It will prompt you to enter your `SENDER_TOKEN` (you can generate any random string, e.g., using `openssl rand -hex 32`).
-   - Finally, it will deploy the worker to Cloudflare.
+   - Скрипт установит `wrangler`.
+   - Попросит ввести ваш `BOT_TOKEN` (от @BotFather).
+   - Попросит ввести ваш `SENDER_TOKEN` (можно сгенерировать любую случайную строку, например командой `openssl rand -hex 32`).
+   - В конце развернёт воркер в Cloudflare.
 
-3. **Get your Worker URL**:
-   After deployment, the script will output a URL like `https://message-webhook-forwarder.<your-subdomain>.workers.dev`. Save this URL.
+3. **Получите URL воркера**:
+   После деплоя скрипт выведет URL вида `https://message-webhook-forwarder.<ваш-поддомен>.workers.dev`. Сохраните этот URL.
 
-### Alternative: deploy to Google Cloud Run
-Prerequisites: the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud`) and a GCP project with billing enabled.
+### Альтернативный деплой в Google Cloud Run
 
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
+Тот же код работает на **Google Cloud Run** — `src/index.js` использует только веб-стандартные API (`Request` / `Response` / `fetch`), а `server.js` — тонкий HTTP-адаптер на Node.js. Все эндпоинты (`/message`, `/mcp`) работают одинаково.
 
-The same code runs on **Google Cloud Run** — `src/index.js` only uses web-standard APIs (`Request` / `Response` / `fetch`), and `server.js` is a thin Node.js HTTP adapter for it. All endpoints (`/message`, `/mcp`) work identically.
-
-
+Необходимые условия: [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud`) и проект GCP с включённым биллингом.
 
 ```bash
-export GCP_PROJECT_ID=my-project       # or: gcloud config set project my-project
-export GCP_REGION=europe-west1         # optional, this is the default
-export DEFAULT_CHAT_ID=123456789       # optional non-secret variable
+export GCP_PROJECT_ID=my-project       # или: gcloud config set project my-project
+export GCP_REGION=europe-west1         # необязательно, это значение по умолчанию
+export DEFAULT_CHAT_ID=123456789       # необязательная несекретная переменная
 chmod +x deploy-gcp.sh
 ./deploy-gcp.sh
 ```
 
-The script:
+Скрипт:
 
-1. enables the Cloud Run, Cloud Build and Secret Manager APIs;
-2. stores `BOT_TOKEN` and `SENDER_TOKEN` in **Secret Manager** (reads them from the environment or prompts interactively; existing secrets are kept);
-3. builds the container from the `Dockerfile` and deploys the service, then prints the URL.
+1. включает API Cloud Run, Cloud Build и Secret Manager;
+2. сохраняет `BOT_TOKEN` и `SENDER_TOKEN` в **Secret Manager** (читает их из переменных окружения или спрашивает интерактивно; уже существующие секреты не перезаписываются);
+3. собирает контейнер из `Dockerfile`, деплоит сервис и выводит URL.
 
-On Windows, run the script from Git Bash or WSL.
+> **Важно:** после деплоя переменная окружения `DEFAULT_CHAT_ID` **не создаётся автоматически** — ни кнопкой «Run on Google Cloud», ни скриптом (скрипт задаёт её, только если вы экспортировали `DEFAULT_CHAT_ID` перед запуском). Без неё бот не знает, куда слать сообщения, если `chat_id` не передан в запросе. Добавьте переменную вручную:
+>
+> ```bash
+> gcloud run services update message-webhook-forwarder \
+>     --region europe-west1 \
+>     --update-env-vars "DEFAULT_CHAT_ID=123456789"
+> ```
+>
+> или через консоль: **Cloud Run → ваш сервис → Изменить и развернуть новую редакцию → Variables & Secrets** (если меняли имя сервиса или регион — подставьте свои значения).
 
-The service uses public ingress because the app authenticates callers itself with the `SENDER_TOKEN` header — same as the Cloudflare version. To additionally require Google IAM authentication, deploy without `--allow-unauthenticated` and call it with signed ID tokens.
+На Windows запускайте скрипт из Git Bash или WSL.
 
-You can also run the Node adapter locally (handy for developing the Cloud Run path):
+Сервис использует публичный ingress: приложение само аутентифицирует вызывающих по заголовку `SENDER_TOKEN` — так же, как и версия для Cloudflare. Чтобы дополнительно требовать аутентификацию Google IAM, деплойте без `--allow-unauthenticated` и вызывайте сервис с подписанными ID-токенами.
+
+Адаптер на Node.js можно запускать и локально (удобно при разработке под Cloud Run):
 
 ```bash
-BOT_TOKEN=... SENDER_TOKEN=... DEFAULT_CHAT_ID=... npm start   # listens on :8080
+BOT_TOKEN=... SENDER_TOKEN=... DEFAULT_CHAT_ID=... npm start   # слушает порт 8080
 ```
 
-## Usage from n8n
+## Использование из n8n
 
-In your n8n workflow, use an **HTTP Request** node configured as follows:
+В рабочем процессе n8n используйте узел **HTTP Request** со следующими настройками:
 
-- **Method**: `POST`
-- **URL**: `https://<your-worker-url>/message`
-- **Authentication**: `Generic` -> `Header Auth`
-  - **Name**: `Authorization`
-  - **Value**: `Bearer <YOUR_SENDER_TOKEN>`
-- **Send Body**: `JSON`
-- **Body**:
+- **Метод**: `POST`
+- **URL**: `https://<ваш-url-воркера>/message`
+- **Аутентификация**: `Generic` → `Header Auth`
+  - **Имя**: `Authorization`
+  - **Значение**: `Bearer <ВАШ_SENDER_TOKEN>`
+- **Отправлять тело**: `JSON`
+- **Тело**:
   ```json
   {
-    "text": "Hello from n8n!",
+    "text": "Привет из n8n!",
     "chat_id": "123456789",
     "parse_mode": "MarkdownV2"
   }
   ```
-  *(Note: If you set `DEFAULT_CHAT_ID` in `wrangler.toml`, you can omit `chat_id` from the body.)*
+  *(Примечание: если задать `DEFAULT_CHAT_ID` в `wrangler.toml`, поле `chat_id` в теле можно не указывать.)*
 
-## MCP Server
+## MCP-сервер
 
-The worker also exposes a built-in **MCP (Model Context Protocol) server** at the `/mcp` endpoint using the Streamable HTTP transport (JSON-RPC 2.0). It is protected by the same `SENDER_TOKEN` as `/message`.
+Воркер также предоставляет встроенный **MCP-сервер (Model Context Protocol)** на эндпоинте `/mcp` с транспортом Streamable HTTP (JSON-RPC 2.0). Он защищён тем же `SENDER_TOKEN`, что и `/message`.
 
-Available tool: **`send_message(text)`** — converts light markdown to Telegram-safe HTML and sends:
+Доступный инструмент: **`send_message(text)`** — конвертирует лёгкую разметку в безопасный для Telegram HTML и отправляет:
 
 ```json
-{ "text": "<converted text>", "parse_mode": "HTML" }
+{ "text": "<сконвертированный текст>", "parse_mode": "HTML" }
 ```
 
-Supported markup:
+Поддерживаемая разметка:
 
-| You write                     | Telegram shows                 |
-| ----------------------------- | ------------------------------ |
-| `*bold*`                      | **bold**                       |
-| `_italic_`                    | italic                         |
-| `~strikethrough~`             | ~~strikethrough~~              |
-| `\|\|spoiler\|\|`             | spoiler (hidden until tapped)  |
-| `` `inline code` ``           | `inline code`                  |
-| `` ```code block``` ``        | monospace block                |
-| `[text](https://example.com)` | link                           |
+| Что вы пишете                 | Что увидит Telegram           |
+| ----------------------------- | ----------------------------- |
+| `*bold*`                      | **bold**                      |
+| `_italic_`                    | *italic*                      |
+| `~strikethrough~`             | ~~strikethrough~~             |
+| `\|\|spoiler\|\|`             | спойлер (скрыт до нажатия)    |
+| `` `inline code` ``           | `inline code`                 |
+| `` ```code block``` ``        | code block                    |
+| `[текст](https://example.com)` | [ссылка](https://example.com) |
 
-Everything else is sent exactly as typed. The worker no longer uses `parse_mode: "MarkdownV2"` (where characters like `. ! - ( )` had to be escaped and were easy to get wrong) — with `parse_mode: "HTML"` only `&`, `<` and `>` are special, and all three are escaped automatically, so ordinary text can never break the message.
+Всё остальное отправляется в точности как написано. Воркер больше не использует `parse_mode: "MarkdownV2"` (где символы вроде `. ! - ( )` приходилось экранировать, и это легко было сделать неправильно) — при `parse_mode: "HTML"` специальными являются только `&`, `<` и `>`, и все три экранируются автоматически, поэтому обычный текст никогда не сломает разметку сообщения.
 
-To output a markup character literally, escape it with a backslash: `\*`, `\_`, `` \` ``, `\~`, `\|`, `\\`.
+Чтобы вывести служебный символ разметки как обычный текст, экранируйте его обратным слешем: `\*`, `\_`, `` \` ``, `\~`, `\|`, `\\`.
 
-### Connecting an MCP client
+### Подключение MCP-клиента
 
-Point your MCP client (Claude Desktop via proxy, Cursor, Windsurf, n8n AI Agent MCP client node, etc.) to:
+Направьте ваш MCP-клиент (Claude Desktop через прокси, Cursor, Windsurf, узел MCP-клиента в n8n AI Agent и т. п.) на:
 
 ```
-URL:    https://<your-worker-url>/mcp
-Header: Authorization: Bearer <YOUR_SENDER_TOKEN>
+URL:       https://<ваш-url-воркера>/mcp
+Заголовок: Authorization: Bearer <ВАШ_SENDER_TOKEN>
 ```
 
-Example manual check with curl:
+Пример ручной проверки с помощью curl:
 
 ```bash
-# List tools
-curl -s https://<your-worker-url>/mcp \
-  -H "Authorization: Bearer <SENDER_TOKEN>" \
+# Список инструментов
+curl -s https://<ваш-url-воркера>/mcp \
+  -H "Authorization: Bearer <ВАШ_SENDER_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 
-# Call send_message
-curl -s https://<your-worker-url>/mcp \
-  -H "Authorization: Bearer <SENDER_TOKEN>" \
+# Вызов send_message
+curl -s https://<ваш-url-воркера>/mcp \
+  -H "Authorization: Bearer <ВАШ_SENDER_TOKEN>" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"send_message","arguments":{"text":"*Hello* from MCP"}}}'
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"send_message","arguments":{"text":"*Привет* из MCP"}}}'
 ```
 
-Supported JSON-RPC methods: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`.
+Поддерживаемые методы JSON-RPC: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`.
 
-## Configuration
+## Конфигурация
 
-You may modify environment variables via **Workers->Settings** after deployment.
+Переменные окружения можно менять после деплоя в **Workers → Settings**.
 
-### Environment Variables (Secrets)
-These are set during deployment via `wrangler secret put`:
-- `BOT_TOKEN`: Your Telegram Bot API Token.
-- `SENDER_TOKEN`: The token your application uses to authenticate.
+### Переменные окружения (секреты)
+Задаются при деплое через `wrangler secret put`:
+- `BOT_TOKEN`: токен API вашего Telegram-бота.
+- `SENDER_TOKEN`: токен, который ваше приложение использует для аутентификации.
 
-### Non-Secret Variables (`wrangler.toml`)
-- `DEFAULT_CHAT_ID`: The worker will use this chat ID if none is provided in the request body. To get chat id use `curl "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates"` 
+### Несекретные переменные (`wrangler.toml`)
+- `DEFAULT_CHAT_ID`: этот chat ID будет использоваться, если в теле запроса не передан другой. Чтобы получить chat id, выполните `curl "https://api.telegram.org/bot<ВАШ_BOT_TOKEN>/getUpdates"`
 
-## Local Development
+## Локальная разработка
 
-To test locally before deploying:
+Чтобы протестировать проект локально перед деплоем:
 
-1. Set up environment variables in a `.dev.vars` file (create it):
+1. Задайте переменные окружения в файле `.dev.vars` (создайте его):
    ```
-   BOT_TOKEN="your-bot-token"
-   SENDER_TOKEN="your-sender-token"
+   BOT_TOKEN="ваш-bot-token"
+   SENDER_TOKEN="ваш-sender-token"
    DEFAULT_CHAT_ID=""
    ```
-2. Run the dev server:
+2. Запустите dev-сервер:
    ```bash
    npm run dev
    ```
-3. Send a test request using curl:
+3. Отправьте тестовый запрос через curl:
    ```bash
    curl -X POST http://localhost:8787/message \
      -H "Authorization: Bearer your-sender-token" \
      -H "Content-Type: application/json" \
-     -d '{"text": "Test message", "chat_id": "your-chat-id"}'
+     -d '{"text": "Тестовое сообщение", "chat_id": "ваш-chat-id"}'
    ```
 
-## File Structure
+## Структура файлов
 
-- `src/index.js`: Main worker logic.
-- `wrangler.toml`: Cloudflare Workers configuration.
-- `deploy.sh`: Automated deployment script.
-- `package.json`: Project dependencies and scripts.
+- `src/index.js`: основная логика воркера.
+- `src/mcp.js`: MCP-сервер (эндпоинт `/mcp`).
+- `server.js`: тонкий Node.js-адаптер для запуска `src/index.js` на Cloud Run / локально.
+- `wrangler.toml`: конфигурация Cloudflare Workers.
+- `deploy.sh`: скрипт автоматического деплоя (Cloudflare).
+- `deploy-gcp.sh`: скрипт деплоя в Google Cloud Run (секреты в Secret Manager).
+- `Dockerfile`: образ для деплоя в Google Cloud Run.
+- `test-local.mjs`: локальный smoke-тест воркера (`npm test`).
+- `package.json`: зависимости и скрипты проекта.
