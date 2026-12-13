@@ -27,9 +27,13 @@ This project is a simple Cloudflare Worker that acts as a bridge between your ap
 ## Setup & Deployment
 1. For using **Cloudflare Workers** please press button on top.
 
-2. **It will prompt you to enter** your `BOT_TOKEN` (from @BotFather) and your `SENDER_TOKEN` (you can generate any random string, e.g., using `openssl rand -hex 32`).
+2. **It will prompt you to enter** your `BOT_TOKEN` (from @BotFather) and your `SENDER_TOKEN` (you can generate any random string, e.g., using `-join ((48..57) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})`).
 
-3. **To get chat id** for `DEFAULT_CHAT_ID` use `curl "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates"` command and check `id` field.
+3. **To get chat id** for `DEFAULT_CHAT_ID` use 
+`$token = "ВАШ_BOT_TOKEN"
+(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |
+  ForEach-Object { $_.message.chat.id } | Select-Object -Unique` 
+  command and check `id` field.
 
 Alternatively you may use commands: 
 
