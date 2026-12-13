@@ -1,6 +1,6 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/irji/SimpleBot)
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
+
 
 *Примечание: кнопка Google Cloud собирает `Dockerfile` из репозитория и деплоит сервис, но не настраивает секреты. После деплоя задайте `BOT_TOKEN` и `SENDER_TOKEN` — проще всего запустить [`deploy-gcp.sh`](#альтернативный-деплой-в-google-cloud-run), который заодно настроит Secret Manager.*
 
@@ -57,6 +57,8 @@
    После деплоя скрипт выведет URL вида `https://message-webhook-forwarder.<ваш-поддомен>.workers.dev`. Сохраните этот URL.
 
 ### Альтернативный деплой в Google Cloud Run
+
+[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
 
 Тот же код работает на **Google Cloud Run** — `src/index.js` использует только веб-стандартные API (`Request` / `Response` / `fetch`), а `server.js` — тонкий HTTP-адаптер на Node.js. Все эндпоинты (`/message`, `/mcp`) работают одинаково.
 
