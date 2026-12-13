@@ -1,6 +1,6 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/irji/SimpleBot)
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
+
 
 *Note: the Google Cloud button builds the repo's `Dockerfile` and deploys the service, but doesn't configure secrets. After deploying, set `BOT_TOKEN` and `SENDER_TOKEN` — the easiest way is to run [`deploy-gcp.sh`](#alternative-deploy-to-google-cloud-run), which also wires up Secret Manager.*
 
@@ -61,10 +61,13 @@ Alternatively you may use commands:
    After deployment, the script will output a URL like `https://message-webhook-forwarder.<your-subdomain>.workers.dev`. Save this URL.
 
 ### Alternative: deploy to Google Cloud Run
+Prerequisites: the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud`) and a GCP project with billing enabled.
+
+[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/irji/SimpleBot)
 
 The same code runs on **Google Cloud Run** — `src/index.js` only uses web-standard APIs (`Request` / `Response` / `fetch`), and `server.js` is a thin Node.js HTTP adapter for it. All endpoints (`/message`, `/mcp`) work identically.
 
-Prerequisites: the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud`) and a GCP project with billing enabled.
+
 
 ```bash
 export GCP_PROJECT_ID=my-project       # or: gcloud config set project my-project
