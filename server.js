@@ -87,5 +87,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`telegram-webhook-forwarder (Node adapter) listening on http://${HOST}:${PORT}`);
+  console.log(`message-webhook-forwarder (Node adapter) listening on http://${HOST}:${PORT}`);
 });

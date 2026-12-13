@@ -16,11 +16,11 @@ fi
 # --- Settings (override via environment variables) ---
 #   GCP_PROJECT_ID   GCP project (falls back to `gcloud config get-value project`)
 #   GCP_REGION       Cloud Run region, default: europe-west1
-#   GCP_SERVICE_NAME service name, default: telegram-webhook-forwarder
+#   GCP_SERVICE_NAME service name, default: message-webhook-forwarder
 #   DEFAULT_CHAT_ID  optional non-secret var passed to the service
 PROJECT_ID="${GCP_PROJECT_ID:-}"
 REGION="${GCP_REGION:-europe-west1}"
-SERVICE_NAME="${GCP_SERVICE_NAME:-telegram-webhook-forwarder}"
+SERVICE_NAME="${GCP_SERVICE_NAME:-message-webhook-forwarder}"
 
 if [ -z "$PROJECT_ID" ]; then
     PROJECT_ID=$(gcloud config get-value project 2>/dev/null || true)
@@ -93,6 +93,27 @@ gcloud run "${DEPLOY_ARGS[@]}"
 URL=$(gcloud run services describe "$SERVICE_NAME" --project="$PROJECT_ID" --region="$REGION" --format='value(status.url)')
 echo "✅ Deployment complete!"
 echo "Service URL: $URL"
+
+# --- Post-deploy health check ---
+# GET /health needs no auth and proves the revision serves traffic.
+if command -v curl &> /dev/null; then
+    echo "🩺 Checking service health ($URL/health)..."
+    HTTP_CODE=""
+    for ATTEMPT in 1 2; do
+        HTTP_CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$URL/health" || true)
+        [ "$HTTP_CODE" = "200" ] && break
+        [ "$ATTEMPT" = "1" ] && sleep 3   # give a cold start a second chance
+    done
+    if [ "$HTTP_CODE" = "200" ]; then
+        echo "✅ Health check passed (HTTP 200)."
+    else
+        echo "⚠️  Health check returned HTTP ${HTTP_CODE:-no response}. The service may still be starting — retry manually in a minute:"
+        echo "    curl $URL/health"
+    fi
+else
+    echo "⚠️  curl not found — verify manually: curl $URL/health"
+fi
+
 echo ""
 echo "Use it in n8n / MCP clients:"
 echo "  POST $URL/message   (header: Authorization: Bearer <SENDER_TOKEN>)"

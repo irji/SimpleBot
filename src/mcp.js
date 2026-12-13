@@ -15,7 +15,7 @@
  */
 
 const PROTOCOL_VERSION = '2025-03-26';
-const SERVER_INFO = { name: 'telegram-webhook-forwarder', version: '1.0.0' };
+const SERVER_INFO = { name: 'message-webhook-forwarder', version: '1.0.0' };
 
 /**
  * Convert lightweight markdown to Telegram-safe HTML.

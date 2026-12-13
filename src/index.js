@@ -1,5 +1,5 @@
 /**
- * Telegram Webhook Forwarder for Cloudflare Workers
+ * Message Webhook Forwarder for Cloudflare Workers
  *
  * Accepts HTTP POST requests from n8n and forwards messages to a Telegram chat.
  * Does NOT receive anything from Telegram (no webhook set on the bot),
@@ -52,7 +52,7 @@ async function handleRequest(request, env) {
 
   // Health-check: GET / or GET /health
   if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
-    return new Response('telegram-webhook-forwarder is running. Use POST /message\n', {
+    return new Response('message-webhook-forwarder is running. Use POST /message\n', {
       status: 200,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     });

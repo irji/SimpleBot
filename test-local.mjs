@@ -81,7 +81,7 @@ async function rpc(method, params, id = 1, headers = {}) {
 // 4. initialize
 {
   const r = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
-  check('MCP initialize', r.status === 200 && r.json?.result?.serverInfo?.name === 'telegram-webhook-forwarder', r.text);
+  check('MCP initialize', r.status === 200 && r.json?.result?.serverInfo?.name === 'message-webhook-forwarder', r.text);
 }
 
 // 5. tools/list exposes send_message

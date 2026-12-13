@@ -3,7 +3,7 @@
 # Exit on error
 set -e
 
-echo "🚀 Starting deployment for Telegram Webhook Forwarder..."
+echo "🚀 Starting deployment for Message Webhook Forwarder..."
 
 # Check if wrangler is installed
 if ! command -v npx &> /dev/null

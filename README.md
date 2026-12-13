@@ -4,7 +4,7 @@
 
 *Note: the Google Cloud button builds the repo's `Dockerfile` and deploys the service, but doesn't configure secrets. After deploying, set `BOT_TOKEN` and `SENDER_TOKEN` — the easiest way is to run [`deploy-gcp.sh`](#alternative-deploy-to-google-cloud-run), which also wires up Secret Manager.*
 
-# Telegram Webhook Forwarder (Cloudflare Worker)
+# Message Webhook Forwarder (Cloudflare Worker)
 
 This project is a simple Cloudflare Worker that acts as a bridge between your application (e.g., n8n) and Telegram. It receives HTTP POST requests with a message and forwards them to a specified Telegram chat using a bot.
 
@@ -46,7 +46,7 @@ Alternatively you may use commands:
    - Finally, it will deploy the worker to Cloudflare.
 
 3. **Get your Worker URL**:
-   After deployment, the script will output a URL like `https://telegram-webhook-forwarder.<your-subdomain>.workers.dev`. Save this URL.
+   After deployment, the script will output a URL like `https://message-webhook-forwarder.<your-subdomain>.workers.dev`. Save this URL.
 
 ### Alternative: deploy to Google Cloud Run
 
