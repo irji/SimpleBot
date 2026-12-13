@@ -33,9 +33,9 @@ This project is a simple Cloudflare Worker that acts as a bridge between your ap
 
 4. **To get chat id** for `DEFAULT_CHAT_ID` use
    
-`$token = "ВАШ_BOT_TOKEN"`
-`(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |
-  ForEach-Object { $_.message.chat.id } | Select-Object -Unique` 
+`$token = "ВАШ_BOT_TOKEN"` \
+`(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |` \
+`  ForEach-Object { $_.message.chat.id } | Select-Object -Unique` 
 
 command and check `id` field.
 
