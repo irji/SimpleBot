@@ -29,13 +29,17 @@ This project is a simple Cloudflare Worker that acts as a bridge between your ap
 
 2. **It will prompt you to enter** your `BOT_TOKEN` (from @BotFather) and your `SENDER_TOKEN` (you can generate any random string, e.g., using
    
-`-join ((48..57) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})`).
+```powershell
+-join ((48..57) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})
+```
 
 4. **To get chat id** for `DEFAULT_CHAT_ID` use
-   
-`$token = "ВАШ_BOT_TOKEN"` \
-`(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |` \
-`  ForEach-Object { $_.message.chat.id } | Select-Object -Unique` 
+
+```powershell
+$token = "ВАШ_BOT_TOKEN"
+(Invoke-RestMethod "https://api.telegram.org/bot$token/getUpdates").result |
+  ForEach-Object { $_.message.chat.id } | Select-Object -Unique 
+```
 
 command and check `id` field.
 
